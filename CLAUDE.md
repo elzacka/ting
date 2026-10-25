@@ -36,7 +36,7 @@ Security scope: OWASP ASVS L2 (latest released edition), Top 10, WSTG, CI/CD Top
 
 React + TypeScript strict + Vite (versions in `package.json`), Dexie (IndexedDB) with Zod validation at every boundary, `onnxruntime-web` (WASM, one thread) for on-device receipt OCR, Vitest for pure logic only (`src/**/*.test.ts`), plain CSS with tokens in `src/styles/tokens.css`, self-hosted SVG icons (no icon library). No CSS framework, no router library, no search library, no external fonts or CDNs — keep it that way rather than adding one.
 
-Production build injects `default-src 'self'`; `connect-src` adds the two lookup hosts, matched to `src/lib/lookup.ts`; `img-src` adds GoatCounter for `lib/visitCount.ts`, which `main.tsx` calls once with `/ting/`: never a view, since every view holds the user's own things. `vite.config.ts` sets `base: '/ting/'` for builds only — the dev server stays at `/`. The PWA manifest and service worker run in dev too (`devOptions.enabled`), so Chrome offers install on localhost. Deploys to GitHub Pages on every push to `main` (`deploy-pages.yml`).
+Production build injects `default-src 'self'`; `connect-src` adds the two lookup hosts, matched to `src/lib/lookup.ts`; `vite.config.ts` sets `base: '/ting/'` for builds only — the dev server stays at `/`. The PWA manifest and service worker run in dev too (`devOptions.enabled`), so Chrome offers install on localhost. Deploys to GitHub Pages on every push to `main` (`deploy-pages.yml`).
 
 ## Structure
 
