@@ -79,7 +79,13 @@ export function ItemList({ items, properties, fields, query, onQueryChange, stal
         <SearchField value={query} onChange={onQueryChange} autoFocus={false} />
       </div>
       {items.length === 0 ? (
-        <p className="hint list-empty">{t.list.empty}</p>
+        <p className="hint list-empty">
+          {t.list.empty}
+          <br />
+          <a className="summary-link" href={href.settings}>
+            {t.list.fetchEarlier}
+          </a>
+        </p>
       ) : !searching && !isDemo ? null : hits.length === 0 ? (
         <p className="hint list-empty">{t.list.noMatch}</p>
       ) : (

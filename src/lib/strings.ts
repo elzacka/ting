@@ -130,6 +130,7 @@ export const t = {
   },
   list: {
     empty: 'Registeret er tomt',
+    fetchEarlier: 'Hent et register du har fra før',
     noMatch: 'Ingen treff',
     loading: 'Laster…',
   },
@@ -329,7 +330,9 @@ export const t = {
     connected: (name: string) => `Appen lagrer i mappen «${name}».`,
     lastWritten: (time: string) => `Sist lagret kl. ${time}.`,
     disconnect: 'Koble fra',
-    error: (name: string) => `Kunne ikke lagre i «${name}». Velg mappen på nytt.`,
+    error: (name: string) => `Kunne ikke lese eller lagre i «${name}». Velg mappen på nytt.`,
+    mayEvict: 'Nettleseren kan slette registeret hvis enheten får lite plass. Velg en lagringsmappe, eller ta en sikkerhetskopi med «Eksporter registeret».',
+    mayEvictNoFolder: 'Nettleseren kan slette registeret hvis enheten får lite plass. Ta en sikkerhetskopi med «Eksporter registeret».',
   },
   // Ny fra kvittering: the photo of a receipt read on the device into things
   receipt: {

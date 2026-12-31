@@ -62,8 +62,11 @@ starter installeringen, eller viser hvor menyvalget er.
 
 ### 2. Velg et passord
 
+Du trenger ikke velge et nytt passord hvis du har et register fra før. Se [Hente
+registeret tilbake](#hente-registeret-tilbake).
+
 Appen åpner uten spørsmål, også første gang. Velg et passord før du tar
-sikkerhetskopi eller kobler til en mappe:
+sikkerhetskopi eller kobler til en tom mappe:
 
 1. Åpne Innstillinger.
 2. Trykk på «Velg passord». Knappen er rød til du har valgt et.
@@ -91,7 +94,7 @@ for å låse appen på enheten du bruker:
 - Hengelåsen i topplinja og valget «Lås appen etter 10 minutter uten bruk»
   kommer frem.
 - Appen ber deg velge passord først hvis du ikke har et når du slår av «Husk
-  passord», eksporterer eller kobler til en mappe.
+  passord», eksporterer eller kobler til en tom mappe.
 - Appen ber Passord-appen fjerne passnøkkelen «Ting» når du slår «Husk
   passord» på igjen. Slett den selv hvis den blir liggende.
 - Appen i en nettleserfane er en demo uten ditt register. Den har ikke noe
@@ -523,8 +526,9 @@ Utskrift og CSV er ukryptert og laget for å leses. De er ikke en sikkerhetskopi
 
 ## Ta vare på dataene
 
-Dataene ligger bare på enheten. Fjerner du appens data, eller mister du
-enheten, er de borte derfra. Velg én av to måter under Innstillinger:
+Dataene ligger bare på enheten. De er borte derfra hvis du mister enheten, eller
+hvis nettleseren sletter dataene til appen. Velg én av to måter under
+Innstillinger:
 
 | Måte | Passer når | Slik |
 |---|---|---|
@@ -542,15 +546,29 @@ ting som mangler i kopien.
 <details>
 <summary>Mer om mappen</summary>
 
-- Velg en tom mappe. Appen rydder selv i undermappen `bilder`.
+- Velg en tom mappe, eller mappen du brukte før. Appen rydder selv i undermappen `bilder`.
 - Appen ber om passordet én gang hvis mappen er brukt av et annet
   Ting-register, for eksempel før du installerte appen på nytt.
 - Appen slår sammen mappen og det som ligger i appen når du kobler til,
   og hver gang appen starter. Ingenting går tapt, se [Bruke flere
   enheter](#bruke-flere-enheter).
-- Stopper lagringen til mappen, blir tannhjulet i topplinja brunt.
+- Tannhjulet i topplinja blir brunt hvis lagringen til mappen stopper.
+- Appen skriver ikke til mappen hvis den ikke klarer å lese `ting.json`.
 
 </details>
+
+### Hente registeret tilbake
+
+Slik gjør du når appen er tom, for eksempel fordi nettleseren har slettet
+dataene eller du har installert appen på nytt:
+
+1. Trykk på «Hent et register du har fra før».
+2. Trykk på «Velg» ved «Lagringsmappe» og velg mappen du brukte. Trykk på
+   «Velg fil» ved «Importer til registeret» hvis du har en sikkerhetskopi.
+3. Skriv passordet du brukte før.
+
+Sjekk også at nettleseren ikke er satt til å slette data når du lukker den. I
+Chrome står valget på siden `chrome://settings/content/siteData`.
 
 ---
 
@@ -679,6 +697,9 @@ felt. I et felt gir tastene tegn som ± og π.
 | Du ser | Det betyr | Gjør |
 |---|---|---|
 | Grønt oppdateringsikon i topplinja | En ny versjon er lastet ned og venter | Trykk på ikonet. Det snurrer til appen har lastet den nye versjonen |
+| «Registeret er tomt», men du har registrert ting | Nettleseren har slettet dataene til appen | Se [Hente registeret tilbake](#hente-registeret-tilbake) |
+| «Nettleseren kan slette registeret hvis enheten får lite plass.» | Nettleseren har ikke lovet å beholde dataene, og du har ikke valgt en mappe | Velg en lagringsmappe, eller ta en sikkerhetskopi |
+| «Kunne ikke lese eller lagre i …» | Appen kommer ikke til mappen, eller `ting.json` er skadet. Appen har ikke skrevet over fila | Velg mappen på nytt |
 | Brunt tannhjul | Lagringen til mappen har stoppet | Åpne Innstillinger og gi tilgang på nytt, eller velg mappen igjen |
 | «Denne egenskapen finnes allerede» | Egenskapen finnes, men er skjult der du står | Kolonnen vises under meldingen. Endre den med pilen ved kolonnenavnet i stedet |
 | «Lagre eller forkast endringene i tabellen først» | Du endrer egenskaper mens tabellen har ulagrede endringer | Trykk «Lagre» nederst, eller <kbd>Esc</kbd> og «Forkast endringene» |

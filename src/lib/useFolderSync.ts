@@ -4,9 +4,11 @@ import { db, readRegister, vaultKey } from '../db/db'
 import {
   folderSupported,
   forgetFolder,
+  holdsOtherRegister,
   pickFolder,
   queryPermission,
   reconcile,
+  rememberFolder,
   requestPermission,
   savedFolder,
   writeFolder,
@@ -119,15 +121,42 @@ export function useFolderSync() {
     }
   }, [activate, unlocked])
 
-  // Must run from a click: the browser shows its picker or permission prompt.
-  const connect = useCallback(async () => {
-    try {
-      await activate(await pickFolder())
-    } catch (err) {
-      if ((err as { name?: string }).name === 'AbortError') return
-      fail('', err)
-    }
-  }, [activate, fail])
+  // Must run from a click: the browser shows its picker or permission prompt. A register without a
+  // password is not written to a folder: the folder then waits for `connectWaiting`.
+  const waiting = useRef<Handle | null>(null)
+  const connect = useCallback(
+    async (hasPassword: boolean): Promise<'needs-password' | undefined> => {
+      waiting.current = null
+      let name = ''
+      try {
+        const handle = await pickFolder()
+        name = handle.name
+        if (!hasPassword && !(await holdsOtherRegister(handle, currentKey()))) {
+          waiting.current = handle
+          return 'needs-password'
+        }
+        await rememberFolder(handle)
+        await activate(handle)
+      } catch (err) {
+        if ((err as { name?: string }).name !== 'AbortError') fail(name, err)
+      }
+      return undefined
+    },
+    [activate, fail],
+  )
+
+  // The folder picked before there was a password, once one is chosen
+  const connectWaiting = useCallback(async () => {
+    const handle = waiting.current
+    if (!handle) return
+    waiting.current = null
+    await rememberFolder(handle)
+    await activate(handle)
+  }, [activate])
+
+  const dropWaiting = useCallback(() => {
+    waiting.current = null
+  }, [])
 
   const grant = useCallback(async () => {
     const handle = handleRef.current
@@ -151,5 +180,5 @@ export function useFolderSync() {
     setStatus({ kind: 'none' })
   }, [])
 
-  return { status, connect, grant, adopt, disconnect }
+  return { status, connect, connectWaiting, dropWaiting, grant, adopt, disconnect }
 }

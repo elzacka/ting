@@ -74,7 +74,7 @@ export function SettingsPage({
   wrap,
   onWrapChange,
 }: Props) {
-  const { status, connect, grant, adopt, disconnect } = folder
+  const { status, connect, connectWaiting, dropWaiting, grant, adopt, disconnect } = folder
   const vault = useVault()
   const trial = vault.status === 'trial'
   // Navn, always shown and first, then the properties every category uses, by name
@@ -102,18 +102,21 @@ export function SettingsPage({
     setPassMessage(null)
     setChangingPass(false)
     setPendingLock(false)
+    dropWaiting()
   }
   useEscape(cancelPassChange, changingPass)
 
   // The secret a register is sealed with until the user chooses a password (`currentSecret`). The
   // demo shows a new register, without a password.
-  const [secret, setSecret] = useState<string | null | undefined>(undefined)
+  // Held with the key it belongs to: after a folder's key is taken over, the old secret says nothing.
+  const [read, setRead] = useState<{ dekId: string; secret: string | null | undefined } | null>(null)
   const openVault = vault.status === 'open' ? vault.vault : null
+  const secret = read && read.dekId === openVault?.dekId ? read.secret : undefined
   useEffect(() => {
     if (!openVault) return
     let live = true
     currentSecret()
-      .then((value) => live && setSecret(value))
+      .then((value) => live && setRead({ dekId: openVault.dekId, secret: value }))
       .catch((err: unknown) => console.error(errorText(err)))
     return () => {
       live = false
@@ -133,6 +136,23 @@ export function SettingsPage({
     passwordRow.current?.scrollIntoView({ block: 'center' })
     return true
   }
+
+  // The folder first: one with a register in it brings its own password. Only an empty one, or one
+  // that holds this register, needs a password chosen here.
+  async function pickStorage() {
+    if (!known) return
+    if ((await connect(hasPassword)) === 'needs-password') askPassword()
+  }
+
+  // Only the browser can say whether it keeps the storage when the disk is full
+  const [mayEvict, setMayEvict] = useState(false)
+  useEffect(() => {
+    let live = true
+    void navigator.storage?.persisted?.().then((kept) => live && setMayEvict(!kept))
+    return () => {
+      live = false
+    }
+  }, [])
 
   // The table's own choices are desk work, and so is a folder where the
   // browser cannot reach one: no browser on a phone or a tablet can
@@ -236,7 +256,7 @@ export function SettingsPage({
       if (!v) return setPassMessage(t.vault.wrong)
       await writeVault(v)
       if (!hasPassword) await deleteRecoveryCode()
-      setSecret(null)
+      setRead({ dekId: v.dekId, secret: null })
       if (pendingLock) {
         setPendingLock(false)
         await lockThisDevice(true)
@@ -246,6 +266,7 @@ export function SettingsPage({
       setRepeatPass('')
       setChangingPass(false)
       setPassMessage(hasPassword ? t.vault.changed : t.vault.chosen)
+      await connectWaiting()
     })
   }
 
@@ -469,7 +490,7 @@ export function SettingsPage({
                   type="button"
                   className={folderAtRisk ? 'btn is-missing' : 'btn'}
                   aria-label={folderAtRisk ? t.settings.chooseNone : status.kind === 'connected' ? t.settings.switchFolder : t.settings.choose}
-                  onClick={() => askPassword() || void connect()}
+                  onClick={() => void pickStorage()}
                 >
                   {status.kind === 'connected' ? t.settings.switchShort : t.settings.chooseShort}
                 </button>
@@ -540,6 +561,12 @@ export function SettingsPage({
                 <div className="row">{disconnectButton}</div>
               </div>
             )}
+          </div>
+        )}
+
+        {!isDemo && mayEvict && (status.kind === 'none' || status.kind === 'unsupported') && (
+          <div className="setting-row">
+            <p className="setting-desc">{showFolder && folderSupported ? t.settings.mayEvict : t.settings.mayEvictNoFolder}</p>
           </div>
         )}
 

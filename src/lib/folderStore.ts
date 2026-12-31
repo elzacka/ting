@@ -44,9 +44,19 @@ export async function savedFolder(): Promise<DirHandle | undefined> {
 
 export async function pickFolder(): Promise<DirHandle> {
   if (!window.showDirectoryPicker) throw new Error('unsupported')
-  const handle = (await window.showDirectoryPicker({ mode: 'readwrite', id: 'ting' })) as DirHandle
+  return (await window.showDirectoryPicker({ mode: 'readwrite', id: 'ting' })) as DirHandle
+}
+
+export async function rememberFolder(handle: DirHandle): Promise<void> {
   await setSetting(handleKey, handle)
-  return handle
+}
+
+// A register sealed under another key brings its own password, so none is chosen here first
+export async function holdsOtherRegister(dir: DirHandle, open: OpenKey): Promise<boolean> {
+  const text = await readText(dir, dataFileName)
+  if (text === null) return false
+  const parsed = parseAnyFile(text)
+  return parsed.kind === 'sealed' && parsed.envelope.vault.dekId !== open.dekId
 }
 
 export async function forgetFolder(): Promise<void> {
@@ -61,12 +71,15 @@ export function requestPermission(handle: DirHandle): Promise<PermissionState> {
   return handle.requestPermission({ mode: 'readwrite' })
 }
 
-async function readText(dir: DirHandle, name: string): Promise<string | null> {
+// null only when the file is not there. A file that will not read must stop the sync: taken for an
+// empty folder, it would be written over.
+export async function readText(dir: Pick<DirHandle, 'getFileHandle'>, name: string): Promise<string | null> {
   try {
     const fh = await dir.getFileHandle(name)
     return await (await fh.getFile()).text()
-  } catch {
-    return null
+  } catch (err) {
+    if ((err as { name?: string }).name === 'NotFoundError') return null
+    throw err
   }
 }
 

@@ -1358,6 +1358,11 @@ export function Overview({
                   ? t.summary.shown(visible.length, items.length)
                   : t.summary.things(items.length)}
             </strong>
+            {items.length === 0 && (
+              <a className="summary-link" href={href.settings}>
+                {t.list.fetchEarlier}
+              </a>
+            )}
             {sums.map((x) => (
               <span key={x.key}>{t.summary.total(x.key, `${formatNumber(x.sum)} ${x.unit}`)}</span>
             ))}
